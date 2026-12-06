@@ -1,17 +1,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## [GitHub](https://www.github.com/jakovdev/clix)
-
 Single-header file CLI libraries for C
 
 ## The list:
-- [args.h](https://www.github.com/jakovdev/clix/blob/main/args.h) - Decentralized CLI argument framework.
-- ~~[print.h](https://www.github.com/jakovdev/clix/blob/main/print.h) - WIP~~
-- [progress.h](https://www.github.com/jakovdev/clix/blob/main/progress.h) - Progress bar display for parallel workloads.
+- [args.h](args.h) - Decentralized CLI argument framework.
+- ~~[print.h](print.h) - WIP~~
+- [progress.h](progress.h) - Progress bar display for parallel workloads.
 
 ## How to Use
 
-Simply copy-paste any header you want to your C project.
+Copy-paste the header you want into your C project.
 
 In your main source file define `{HEADER_NAME}_IMPLEMENTATION` and then include it, for example:
 
@@ -22,7 +20,7 @@ In your main source file define `{HEADER_NAME}_IMPLEMENTATION` and then include 
 
 ## Documentation
 
-For detailed API documentation, see the [Doxygen documentation](https://jakovdev.github.io/clix/). Alternatively, you can review the inline documentation in the header files.
+Inline documentation is available inside the header files.
 
 ## Contributing
 
@@ -30,4 +28,4 @@ Feel free to contribute to this project by opening issues, suggesting features o
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](https://www.github.com/jakovdev/clix/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
