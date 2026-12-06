@@ -1004,124 +1004,53 @@ static bool arg_parse_opt(int *i)
 	return true;
 }
 
-#define args_vaorder(list)                                                   \
-	do {                                                                 \
-		for_each_arg(a, list) {                                      \
-			struct argument *order = a->list##_order;            \
-			if (order == NULL || order == (struct argument *)-1) \
-				continue;                                    \
-                                                                             \
-			bool found = false;                                  \
-			for_each_arg(check, list) {                          \
-				if (check == order) {                        \
-					found = true;                        \
-					break;                               \
-				}                                            \
-			}                                                    \
-                                                                             \
-			if (!found) {                                        \
-				args_pd("%s has invalid argument in " #list  \
-					"_order\n",                          \
-					arg_str(a));                         \
-				args_pi(a);                                  \
-				args_abort();                                \
-			}                                                    \
-		}                                                            \
-	} while (0)
-
-#define args_reorder(list)                                                             \
-	do {                                                                           \
-		struct argument *ordered = NULL;                                       \
-		struct argument *unordered = list;                                     \
-		list = NULL;                                                           \
-                                                                                       \
-		struct argument **pp = &unordered;                                     \
-		while (*pp) {                                                          \
-			struct argument *a = *pp;                                      \
-			if (a->list##_order == (struct argument *)-1) {                \
-				*pp = a->_.next_##list;                                \
-				a->_.next_##list = ordered;                            \
-				ordered = a;                                           \
-			} else {                                                       \
-				pp = &(*pp)->_.next_##list;                            \
-			}                                                              \
-		}                                                                      \
-                                                                                       \
-		bool changed = true;                                                   \
-		while (unordered && changed) {                                         \
-			changed = false;                                               \
-			pp = &unordered;                                               \
-			while (*pp) {                                                  \
-				struct argument *a = *pp;                              \
-				struct argument *ord = a->list##_order;                \
-				bool can_place = false;                                \
-				struct argument **insert_pos = NULL;                   \
-                                                                                       \
-				if (ord == NULL) {                                     \
-					can_place = true;                              \
-					if (!ordered) {                                \
-						insert_pos = &ordered;                 \
-					} else {                                       \
-						struct argument *cur =                 \
-							ordered;                       \
-						while (cur->_.next_##list)             \
-							cur = cur->_.next_##list;      \
-						insert_pos =                           \
-							&cur->_.next_##list;           \
-					}                                              \
-				} else {                                               \
-					struct argument **pord = &ordered;             \
-					while (*pord) {                                \
-						if (*pord == ord) {                    \
-							can_place = true;              \
-							insert_pos =                   \
-								&(*pord)->_            \
-									 .next_##list; \
-							break;                         \
-						}                                      \
-						pord = &(*pord)->_.next_##list;        \
-					}                                              \
-				}                                                      \
-                                                                                       \
-				if (can_place && insert_pos) {                         \
-					*pp = a->_.next_##list;                        \
-					a->_.next_##list = *insert_pos;                \
-					*insert_pos = a;                               \
-					changed = true;                                \
-				} else {                                               \
-					pp = &(*pp)->_.next_##list;                    \
-				}                                                      \
-			}                                                              \
-		}                                                                      \
-                                                                                       \
-		if (unordered) {                                                       \
-			if (!ordered) {                                                \
-				ordered = unordered;                                   \
-			} else {                                                       \
-				struct argument *cur = ordered;                        \
-				while (cur->_.next_##list)                             \
-					cur = cur->_.next_##list;                      \
-				cur->_.next_##list = unordered;                        \
-			}                                                              \
-		}                                                                      \
-                                                                                       \
-		list = ordered;                                                        \
-	} while (0)
-
 bool args_parse(int argc, char *argv[])
 {
 	argr.c = argc;
 	argr.v = argv;
 
-	args_vaorder(help);
-	args_vaorder(validate);
-	args_vaorder(action);
-#undef args_vaorder
-
+#define args_reorder(list)                                                     \
+	do {                                                                   \
+		struct argument *roots[] = { ARG_ORDER_FIRST, NULL };          \
+		struct argument **tail = &list;                                \
+                                                                               \
+		for_each_arg(a, args)                                          \
+			a->_.next_##list = ARG_ORDER_FIRST;                    \
+                                                                               \
+		for (size_t r = 0; r < sizeof(roots) / sizeof(*roots); r++) {  \
+			for_each_arg(a, args) {                                \
+				if (a->list##_order != roots[r])               \
+					continue;                              \
+				*tail = a;                                     \
+				tail = &a->_.next_##list;                      \
+			}                                                      \
+		}                                                              \
+		*tail = NULL;                                                  \
+                                                                               \
+		for_each_arg(n, list) {                                        \
+			struct argument **pos = &n->_.next_##list;             \
+			for_each_arg(c, args) {                                \
+				if (c->list##_order != n)                      \
+					continue;                              \
+				c->_.next_##list = *pos;                       \
+				*pos = c;                                      \
+				pos = &c->_.next_##list;                       \
+			}                                                      \
+		}                                                              \
+                                                                               \
+		for_each_arg(a, args) {                                        \
+			if (a->_.next_##list != ARG_ORDER_FIRST)               \
+				continue;                                      \
+			args_pd("%s has invalid / circular " #list "_order\n", \
+				arg_str(a));                                   \
+			args_pi(a);                                            \
+			args_abort();                                          \
+		}                                                              \
+	} while (0)
 	args_reorder(help);
 	args_reorder(validate);
 	args_reorder(action);
-#undef args_reorder
+#undef args_order
 
 	bool success = true;
 
