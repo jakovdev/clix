@@ -388,10 +388,10 @@ static struct {
     .ansi_carriage_return = "\r",
 };
 
-static bool print_force;
-static bool print_verbose;
-static bool print_quiet;
-static bool print_nodetail;
+bool print_force;
+bool print_verbose;
+bool print_quiet;
+bool print_nodetail;
 
 static bool in_section;
 static bool content_printed;
