@@ -268,7 +268,7 @@ p_bool_t progress_start(p_count_t total, int threads, int ms, const char *msg)
 	    !P_WAIT_INIT())
 		return P_FALSE;
 
-	strncpy(p_message, msg, sizeof(p_message));
+	snprintf(p_message, sizeof(p_message), "%s", msg);
 	p_ms = ms;
 	p_total = total;
 	t_limit = total / ((p_count_t)threads * 100);
